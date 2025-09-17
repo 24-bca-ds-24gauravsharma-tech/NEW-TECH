@@ -1,0 +1,140 @@
+[
+  {
+    "_id": "85556279-76c2-4135-8e71-d4edb633f913",
+    "title": "Smart IoT Home Automation",
+    "description": "A comprehensive home automation system using IoT sensors and devices for intelligent control of lighting, temperature, and security.",
+    "technologies": [
+      "Arduino",
+      "Raspberry Pi",
+      "MQTT",
+      "Node.js",
+      "React"
+    ],
+    "github_url": "https://github.com/gaurav/smart-home-iot",
+    "demo_url": "https://smart-home-demo.com",
+    "image_url": "https://via.placeholder.com/400x300/2c3e50/ffffff?text=IoT+Home",
+    "category": "iot",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": true,
+    "is_published": true,
+    "views": 234,
+    "likes": 42
+  },
+  {
+    "_id": "2eccf6a6-dea1-4151-8da2-9d7ba88df6f4",
+    "title": "Autonomous Security Robot",
+    "description": "An autonomous robot equipped with computer vision and AI for intelligent security patrol and threat detection.",
+    "technologies": [
+      "ROS",
+      "Python",
+      "OpenCV",
+      "TensorFlow",
+      "Lidar"
+    ],
+    "github_url": "https://github.com/gaurav/security-robot",
+    "demo_url": null,
+    "image_url": "https://via.placeholder.com/400x300/34495e/ffffff?text=Security+Robot",
+    "category": "robotics",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": true,
+    "is_published": true,
+    "views": 189,
+    "likes": 31
+  },
+  {
+    "_id": "a0da1113-d0cb-4090-aed4-045b2dfda916",
+    "title": "Network Vulnerability Scanner",
+    "description": "Advanced network security scanner that identifies vulnerabilities and provides detailed security assessment reports.",
+    "technologies": [
+      "Python",
+      "Nmap",
+      "Scapy",
+      "Django",
+      "PostgreSQL"
+    ],
+    "github_url": "https://github.com/gaurav/vuln-scanner",
+    "demo_url": "https://scanner-demo.com",
+    "image_url": "https://via.placeholder.com/400x300/e74c3c/ffffff?text=Security+Scanner",
+    "category": "cybersecurity",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": false,
+    "is_published": true,
+    "views": 156,
+    "likes": 28
+  },
+  {
+    "_id": "6d10bafb-0573-4109-94fb-ce8d24cd74e7",
+    "title": "Industrial IoT Monitoring",
+    "description": "Real-time monitoring system for industrial equipment using IoT sensors and predictive analytics.",
+    "technologies": [
+      "Python",
+      "InfluxDB",
+      "Grafana",
+      "MQTT",
+      "Docker"
+    ],
+    "github_url": "https://github.com/gaurav/industrial-iot",
+    "demo_url": null,
+    "image_url": "https://via.placeholder.com/400x300/27ae60/ffffff?text=Industrial+IoT",
+    "category": "iot",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": false,
+    "is_published": true,
+    "views": 198,
+    "likes": 35
+  },
+  {
+    "_id": "71f14723-bae1-4923-95b5-12c5b5192997",
+    "title": "Robotic Arm Control System",
+    "description": "Precise control system for industrial robotic arms with computer vision for object recognition and manipulation.",
+    "technologies": [
+      "C++",
+      "ROS",
+      "OpenCV",
+      "Qt",
+      "Arduino"
+    ],
+    "github_url": "https://github.com/gaurav/robotic-arm",
+    "demo_url": "https://robot-arm-demo.com",
+    "image_url": "https://via.placeholder.com/400x300/9b59b6/ffffff?text=Robotic+Arm",
+    "category": "robotics",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": true,
+    "is_published": true,
+    "views": 267,
+    "likes": 48
+  },
+  {
+    "_id": "858733c9-b353-4f13-822b-eb7179c27a32",
+    "title": "Encrypted Communication System",
+    "description": "Secure end-to-end encrypted messaging system with advanced cryptography and zero-knowledge architecture.",
+    "technologies": [
+      "Node.js",
+      "WebRTC",
+      "Cryptography",
+      "React",
+      "WebSocket"
+    ],
+    "github_url": "https://github.com/gaurav/secure-chat",
+    "demo_url": "https://secure-chat-demo.com",
+    "image_url": "https://via.placeholder.com/400x300/f39c12/ffffff?text=Secure+Chat",
+    "category": "cybersecurity",
+    "user_id": null,
+    "created_at": "2025-09-16T18:13:23.630110Z",
+    "updated_at": "2025-09-16T18:13:23.630110Z",
+    "is_featured": false,
+    "is_published": true,
+    "views": 145,
+    "likes": 22
+  }
+]

@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio Admin Panel - Gaurav</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="admin.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="admin-body">
+    <!-- Login Screen -->
+    <div id="login-screen" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-lock"></i>
+                <h2>Admin Access</h2>
+                <p>Enter your credentials to manage your portfolio</p>
+            </div>
+            <form id="login-form" class="login-form">
+                <div class="form-group">
+                    <label for="username">Username</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary enhanced-btn">
+                    <span class="btn-content">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span class="btn-text">Login</span>
+                    </span>
+                    <div class="btn-ripple"></div>
+                    <div class="btn-glow"></div>
+                </button>
+            </form>
+            <div class="login-hint">
+                <small><strong>Default:</strong> admin / admin123</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard -->
+    <div id="admin-dashboard" class="admin-dashboard" style="display: none;">
+        <!-- Sidebar Navigation -->
+        <nav class="admin-sidebar">
+            <div class="admin-logo">
+                <i class="fas fa-cog"></i>
+                <h3>Admin Panel</h3>
+            </div>
+            <ul class="admin-nav">
+                <li class="nav-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </li>
+                <li class="nav-item" data-section="profile">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </li>
+                <li class="nav-item" data-section="projects">
+                    <i class="fas fa-folder-open"></i>
+                    <span>Projects</span>
+                </li>
+                <li class="nav-item" data-section="skills">
+                    <i class="fas fa-brain"></i>
+                    <span>Skills</span>
+                </li>
+                <li class="nav-item" data-section="settings">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </li>
+                <li class="nav-item logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Main Content Area -->
+        <main class="admin-content">
+            <!-- Header -->
+            <header class="admin-header">
+                <div class="header-left">
+                    <h1 id="section-title">Dashboard</h1>
+                    <div class="breadcrumb">
+                        <span>Admin</span> <i class="fas fa-chevron-right"></i> <span id="current-section">Dashboard</span>
+                    </div>
+                </div>
+                <div class="header-right">
+                    <button class="btn btn-secondary" id="preview-btn">
+                        <i class="fas fa-eye"></i> Preview Site
+                    </button>
+                    <button class="btn btn-primary" id="save-all-btn">
+                        <i class="fas fa-save"></i> Save All
+                    </button>
+                </div>
+            </header>
+
+            <!-- Dashboard Section -->
+            <section id="dashboard-section" class="admin-section active">
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <div class="card-icon projects-icon">
+                            <i class="fas fa-folder-open"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="projects-count">6</h3>
+                            <p>Total Projects</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-icon skills-icon">
+                            <i class="fas fa-brain"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="skills-count">24</h3>
+                            <p>Skills Listed</p>
+                        </div>
+                    </div>
+                    <div class="dashboard-card">
+                        <div class="card-icon visitors-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <div class="card-content">
+                            <h3 id="visitors-count">1,234</h3>
+                            <p>Site Visitors</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="recent-activity">
+                    <h3>Recent Activity</h3>
+                    <div class="activity-list">
+                        <div class="activity-item">
+                            <i class="fas fa-plus-circle"></i>
+                            <div class="activity-content">
+                                <p>New project added: Smart IoT Dashboard</p>
+                                <small>2 hours ago</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-edit"></i>
+                            <div class="activity-content">
+                                <p>Profile information updated</p>
+                                <small>1 day ago</small>
+                            </div>
+                        </div>
+                        <div class="activity-item">
+                            <i class="fas fa-cog"></i>
+                            <div class="activity-content">
+                                <p>Site settings modified</p>
+                                <small>3 days ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Profile Section -->
+            <section id="profile-section" class="admin-section">
+                <div class="section-header">
+                    <h2>Profile Management</h2>
+                    <p>Update your personal information and bio</p>
+                </div>
+
+                <form id="profile-form" class="admin-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="full-name">Full Name</label>
+                            <input type="text" id="full-name" name="fullName" value="Gaurav">
+                        </div>
+                        <div class="form-group">
+                            <label for="title">Professional Title</label>
+                            <input type="text" id="title" name="title" value="IoT Specialist | Robotics Engineer | Cybersecurity Expert">
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="bio">Bio Description</label>
+                            <textarea id="bio" name="bio" rows="4">Passionate about creating innovative solutions in Internet of Things, building intelligent robotic systems, and securing digital infrastructures.</textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="email">Email</label>
+                            <input type="email" id="email" name="email" value="gaurav@example.com">
+                        </div>
+                        <div class="form-group">
+                            <label for="phone">Phone</label>
+                            <input type="tel" id="phone" name="phone" value="+1 (555) 123-4567">
+                        </div>
+                        <div class="form-group">
+                            <label for="location">Location</label>
+                            <input type="text" id="location" name="location" value="Tech City, TC">
+                        </div>
+                        <div class="form-group">
+                            <label for="linkedin">LinkedIn URL</label>
+                            <input type="url" id="linkedin" name="linkedin" value="https://linkedin.com/in/gaurav">
+                        </div>
+                        <div class="form-group">
+                            <label for="github">GitHub URL</label>
+                            <input type="url" id="github" name="github" value="https://github.com/gaurav">
+                        </div>
+                        <div class="form-group">
+                            <label for="resume">Resume URL</label>
+                            <input type="url" id="resume" name="resume" value="https://example.com/resume.pdf">
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary">Reset</button>
+                        <button type="submit" class="btn btn-primary enhanced-btn">
+                            <span class="btn-content">
+                                <i class="fas fa-save"></i>
+                                <span class="btn-text">Save Profile</span>
+                            </span>
+                            <div class="btn-ripple"></div>
+                            <div class="btn-glow"></div>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- Projects Section -->
+            <section id="projects-section" class="admin-section">
+                <div class="section-header">
+                    <h2>Project Management</h2>
+                    <p>Add, edit, and organize your portfolio projects</p>
+                    <button id="add-project-btn" class="btn btn-primary enhanced-btn">
+                        <span class="btn-content">
+                            <i class="fas fa-plus"></i>
+                            <span class="btn-text">Add New Project</span>
+                        </span>
+                        <div class="btn-ripple"></div>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+
+                <div class="projects-grid" id="admin-projects-grid">
+                    <!-- Projects will be dynamically loaded here -->
+                </div>
+            </section>
+
+            <!-- Skills Section -->
+            <section id="skills-section" class="admin-section">
+                <div class="section-header">
+                    <h2>Skills Management</h2>
+                    <p>Organize your technical skills by categories</p>
+                </div>
+
+                <div class="skills-categories">
+                    <div class="skill-category-editor">
+                        <h3>Internet of Things</h3>
+                        <div class="skills-list" data-category="iot">
+                            <div class="skill-item">
+                                <input type="text" value="Arduino & Raspberry Pi">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Sensor Integration">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="MQTT Protocol">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Cloud IoT Platforms">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button class="add-skill-btn" data-category="iot">
+                            <i class="fas fa-plus"></i> Add Skill
+                        </button>
+                    </div>
+
+                    <div class="skill-category-editor">
+                        <h3>Robotics</h3>
+                        <div class="skills-list" data-category="robotics">
+                            <div class="skill-item">
+                                <input type="text" value="ROS (Robot Operating System)">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Computer Vision">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Motion Control">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Autonomous Navigation">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button class="add-skill-btn" data-category="robotics">
+                            <i class="fas fa-plus"></i> Add Skill
+                        </button>
+                    </div>
+
+                    <div class="skill-category-editor">
+                        <h3>Cybersecurity</h3>
+                        <div class="skills-list" data-category="cybersecurity">
+                            <div class="skill-item">
+                                <input type="text" value="Network Security">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Penetration Testing">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Cryptography">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="skill-item">
+                                <input type="text" value="Vulnerability Assessment">
+                                <button class="remove-skill"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                        <button class="add-skill-btn" data-category="cybersecurity">
+                            <i class="fas fa-plus"></i> Add Skill
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-primary enhanced-btn" id="save-skills-btn">
+                        <span class="btn-content">
+                            <i class="fas fa-save"></i>
+                            <span class="btn-text">Save Skills</span>
+                        </span>
+                        <div class="btn-ripple"></div>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Settings Section -->
+            <section id="settings-section" class="admin-section">
+                <div class="section-header">
+                    <h2>Site Settings</h2>
+                    <p>Configure your portfolio appearance and behavior</p>
+                </div>
+
+                <div class="settings-grid">
+                    <div class="settings-card">
+                        <h3>Theme Settings</h3>
+                        <div class="setting-group">
+                            <label for="color-scheme">Color Scheme</label>
+                            <select id="color-scheme" name="colorScheme">
+                                <option value="earth">Earth Tones (Current)</option>
+                                <option value="ocean">Ocean Blue</option>
+                                <option value="forest">Forest Green</option>
+                                <option value="sunset">Sunset Orange</option>
+                            </select>
+                        </div>
+                        <div class="setting-group">
+                            <label>
+                                <input type="checkbox" id="dark-mode" checked>
+                                Enable Dark Mode
+                            </label>
+                        </div>
+                        <div class="setting-group">
+                            <label>
+                                <input type="checkbox" id="animations" checked>
+                                Enable Animations
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>SEO Settings</h3>
+                        <div class="setting-group">
+                            <label for="site-title">Site Title</label>
+                            <input type="text" id="site-title" value="Gaurav - IoT, Robotics & Cybersecurity">
+                        </div>
+                        <div class="setting-group">
+                            <label for="meta-description">Meta Description</label>
+                            <textarea id="meta-description" rows="3">Portfolio of Gaurav - Specialist in IoT, Robotics, and Cybersecurity solutions.</textarea>
+                        </div>
+                        <div class="setting-group">
+                            <label for="meta-keywords">Keywords</label>
+                            <input type="text" id="meta-keywords" value="IoT, Robotics, Cybersecurity, Portfolio, Tech">
+                        </div>
+                    </div>
+
+                    <div class="settings-card">
+                        <h3>Contact Settings</h3>
+                        <div class="setting-group">
+                            <label>
+                                <input type="checkbox" id="contact-form" checked>
+                                Enable Contact Form
+                            </label>
+                        </div>
+                        <div class="setting-group">
+                            <label for="contact-email">Contact Email</label>
+                            <input type="email" id="contact-email" value="contact@gaurav.dev">
+                        </div>
+                        <div class="setting-group">
+                            <label>
+                                <input type="checkbox" id="email-notifications" checked>
+                                Email Notifications
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" id="reset-settings-btn">Reset to Default</button>
+                    <button type="button" class="btn btn-primary enhanced-btn" id="save-settings-btn">
+                        <span class="btn-content">
+                            <i class="fas fa-save"></i>
+                            <span class="btn-text">Save Settings</span>
+                        </span>
+                        <div class="btn-ripple"></div>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Project Modal -->
+    <div id="project-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modal-title">Add New Project</h3>
+                <button class="modal-close">&times;</button>
+            </div>
+            <form id="project-form" class="modal-form">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="project-name">Project Name</label>
+                        <input type="text" id="project-name" name="name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-category">Category</label>
+                        <select id="project-category" name="category" required>
+                            <option value="iot">IoT</option>
+                            <option value="robotics">Robotics</option>
+                            <option value="cybersecurity">Cybersecurity</option>
+                        </select>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="project-description">Description</label>
+                        <textarea id="project-description" name="description" rows="3" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="project-github">GitHub URL</label>
+                        <input type="url" id="project-github" name="github">
+                    </div>
+                    <div class="form-group">
+                        <label for="project-demo">Demo URL</label>
+                        <input type="url" id="project-demo" name="demo">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="project-technologies">Technologies (comma-separated)</label>
+                        <input type="text" id="project-technologies" name="technologies" placeholder="React, Node.js, MongoDB">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-secondary modal-close">Cancel</button>
+                    <button type="submit" class="btn btn-primary enhanced-btn">
+                        <span class="btn-content">
+                            <i class="fas fa-save"></i>
+                            <span class="btn-text">Save Project</span>
+                        </span>
+                        <div class="btn-ripple"></div>
+                        <div class="btn-glow"></div>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notification-container"></div>
+
+    <script src="script.js"></script>
+    <script src="admin.js"></script>
+    <script src="api-client.js"></script>
+</body>
+</html>
