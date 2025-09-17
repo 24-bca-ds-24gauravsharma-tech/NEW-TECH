@@ -28,9 +28,11 @@ def create_app():
     app.config['SECRET_KEY'] = os.getenv('SECRET_KEY', 'dev-secret-key')
     app.config['DEBUG'] = os.getenv('DEBUG', 'True').lower() == 'true'
     
-    # CORS configuration
-    cors_origins = os.getenv('CORS_ORIGINS', 'http://localhost:3000,http://127.0.0.1:5500,http://localhost:8000').split(',')
-    CORS(app, origins=cors_origins, supports_credentials=True)
+    # CORS configuration - Allow all origins for development
+    CORS(app, 
+         origins="*", 
+         allow_headers=['Content-Type', 'Authorization'],
+         methods=['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'])
     
     # Initialize local database
     db = get_local_db()
@@ -94,8 +96,15 @@ def create_app():
         })
     
     # Authentication Routes
-    @app.route('/api/auth/admin/login', methods=['POST'])
+    @app.route('/api/auth/admin/login', methods=['POST', 'OPTIONS'])
     def admin_login():
+        # Handle preflight CORS request
+        if request.method == 'OPTIONS':
+            response = jsonify({'status': 'ok'})
+            response.headers['Access-Control-Allow-Origin'] = '*'
+            response.headers['Access-Control-Allow-Methods'] = 'POST, OPTIONS'
+            response.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization'
+            return response
         """Admin login endpoint"""
         try:
             data = request.get_json()

@@ -18,57 +18,75 @@ class AdminPanel {
     }
     
     // Authentication System
-    checkAuthStatus() {
-        const authToken = localStorage.getItem('admin_auth_token');
-        const authTime = localStorage.getItem('admin_auth_time');
+    async checkAuthStatus() {
+        const authToken = localStorage.getItem('admin_token');
         
-        if (authToken && authTime) {
-            // Check if session is still valid (24 hours)
-            const currentTime = new Date().getTime();
-            const loginTime = parseInt(authTime);
-            const sessionDuration = 24 * 60 * 60 * 1000; // 24 hours
-            
-            if (currentTime - loginTime < sessionDuration) {
-                this.currentUser = JSON.parse(atob(authToken));
-                this.showDashboard();
-                return;
+        if (authToken && window.apiClient) {
+            try {
+                // Verify token with backend
+                const response = await window.apiClient.verifyToken();
+                
+                if (response && response.valid) {
+                    this.currentUser = window.apiClient.getStoredAdmin();
+                    this.showDashboard();
+                    return;
+                }
+            } catch (error) {
+                console.error('Token verification failed:', error);
+                // Clear invalid token
+                window.apiClient.logout();
             }
         }
         
         this.showLogin();
     }
     
-    login(username, password) {
-        // Simple authentication (replace with your actual auth logic)
-        const validCredentials = [
-            { username: 'admin', password: 'admin123' },
-            { username: 'gaurav', password: 'portfolio2024' }
-        ];
-        
-        const user = validCredentials.find(cred => 
-            cred.username === username && cred.password === password
-        );
-        
-        if (user) {
-            this.currentUser = user;
-            const authToken = btoa(JSON.stringify(user));
-            const authTime = new Date().getTime().toString();
+    async login(username, password) {
+        try {
+            // Show loading state
+            const loginBtn = document.querySelector('#login-form button[type="submit"]');
+            const originalText = loginBtn.innerHTML;
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            loginBtn.disabled = true;
             
-            localStorage.setItem('admin_auth_token', authToken);
-            localStorage.setItem('admin_auth_time', authTime);
+            // Use backend API for authentication
+            const response = await window.apiClient.adminLogin(username, password);
             
-            this.showNotification('Login successful!', 'success');
-            this.showDashboard();
-            return true;
-        } else {
-            this.showNotification('Invalid credentials. Try admin/admin123', 'error');
+            if (response && response.token) {
+                this.currentUser = response.admin;
+                this.showNotification('Login successful!', 'success');
+                this.showDashboard();
+                return true;
+            } else {
+                this.showNotification('Login failed. Please try again.', 'error');
+                return false;
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+            this.showNotification(error.message || 'Login failed. Please check your credentials.', 'error');
             return false;
+        } finally {
+            // Reset button state
+            const loginBtn = document.querySelector('#login-form button[type="submit"]');
+            if (loginBtn) {
+                loginBtn.innerHTML = `
+                    <span class="btn-content">
+                        <i class="fas fa-sign-in-alt"></i>
+                        <span class="btn-text">Login</span>
+                    </span>
+                    <div class="btn-ripple"></div>
+                    <div class="btn-glow"></div>
+                `;
+                loginBtn.disabled = false;
+            }
         }
     }
     
     logout() {
-        localStorage.removeItem('admin_auth_token');
-        localStorage.removeItem('admin_auth_time');
+        // Use API client logout
+        if (window.apiClient) {
+            window.apiClient.logout();
+        }
         this.currentUser = null;
         this.showLogin();
         this.showNotification('Logged out successfully', 'success');
@@ -188,11 +206,11 @@ class AdminPanel {
     // Event Binding
     bindEvents() {
         // Login form
-        document.getElementById('login-form').addEventListener('submit', (e) => {
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
-            this.login(username, password);
+            await this.login(username, password);
         });
         
         // Logout
@@ -249,4 +267,279 @@ class AdminPanel {
         document.getElementById('project-modal').addEventListener('click', (e) => {
             if (e.target === e.currentTarget) {
                 this.closeModal();
-            }\n        });\n        \n        // Preview site\n        document.getElementById('preview-btn').addEventListener('click', () => {\n            window.open('index.html', '_blank');\n        });\n        \n        // Save all\n        document.getElementById('save-all-btn').addEventListener('click', () => {\n            this.savePortfolioData();\n        });\n        \n        // Skills management\n        this.bindSkillsEvents();\n    }\n    \n    bindSkillsEvents() {\n        // Add skill buttons\n        document.querySelectorAll('.add-skill-btn').forEach(btn => {\n            btn.addEventListener('click', (e) => {\n                const category = e.target.dataset.category;\n                this.addSkillField(category);\n            });\n        });\n        \n        // Remove skill buttons (event delegation)\n        document.addEventListener('click', (e) => {\n            if (e.target.closest('.remove-skill')) {\n                e.target.closest('.skill-item').remove();\n            }\n        });\n    }\n    \n    // Section Management\n    showSection(sectionName) {\n        // Update navigation\n        document.querySelectorAll('.nav-item').forEach(item => {\n            item.classList.remove('active');\n        });\n        document.querySelector(`[data-section=\"${sectionName}\"]`).classList.add('active');\n        \n        // Update content\n        document.querySelectorAll('.admin-section').forEach(section => {\n            section.classList.remove('active');\n        });\n        document.getElementById(`${sectionName}-section`).classList.add('active');\n        \n        // Update header\n        const titles = {\n            dashboard: 'Dashboard',\n            profile: 'Profile Management',\n            projects: 'Project Management',\n            skills: 'Skills Management',\n            settings: 'Site Settings'\n        };\n        \n        document.getElementById('section-title').textContent = titles[sectionName];\n        document.getElementById('current-section').textContent = titles[sectionName];\n    }\n    \n    // Profile Management\n    loadProfile() {\n        const profile = this.portfolioData.profile;\n        \n        document.getElementById('full-name').value = profile.fullName;\n        document.getElementById('title').value = profile.title;\n        document.getElementById('bio').value = profile.bio;\n        document.getElementById('email').value = profile.email;\n        document.getElementById('phone').value = profile.phone;\n        document.getElementById('location').value = profile.location;\n        document.getElementById('linkedin').value = profile.linkedin;\n        document.getElementById('github').value = profile.github;\n        document.getElementById('resume').value = profile.resume;\n    }\n    \n    saveProfile() {\n        const formData = new FormData(document.getElementById('profile-form'));\n        \n        this.portfolioData.profile = {\n            fullName: formData.get('fullName'),\n            title: formData.get('title'),\n            bio: formData.get('bio'),\n            email: formData.get('email'),\n            phone: formData.get('phone'),\n            location: formData.get('location'),\n            linkedin: formData.get('linkedin'),\n            github: formData.get('github'),\n            resume: formData.get('resume')\n        };\n        \n        this.savePortfolioData();\n        this.showNotification('Profile updated successfully!', 'success');\n    }\n    \n    // Project Management\n    loadProjects() {\n        const container = document.getElementById('admin-projects-grid');\n        container.innerHTML = '';\n        \n        this.portfolioData.projects.forEach(project => {\n            const projectCard = this.createProjectCard(project);\n            container.appendChild(projectCard);\n        });\n    }\n    \n    createProjectCard(project) {\n        const card = document.createElement('div');\n        card.className = 'admin-project-card';\n        card.innerHTML = `\n            <div class=\"project-card-header\">\n                <h3>${project.name}</h3>\n                <div class=\"project-actions\">\n                    <button class=\"project-action-btn edit\" onclick=\"adminPanel.editProject(${project.id})\">\n                        <i class=\"fas fa-edit\"></i>\n                    </button>\n                    <button class=\"project-action-btn delete\" onclick=\"adminPanel.deleteProject(${project.id})\">\n                        <i class=\"fas fa-trash\"></i>\n                    </button>\n                </div>\n            </div>\n            <div class=\"project-category-badge\">${project.category}</div>\n            <p class=\"project-description\">${project.description}</p>\n            <div class=\"project-tech-tags\">\n                ${project.technologies.map(tech => `<span class=\"tech-tag-small\">${tech}</span>`).join('')}\n            </div>\n            <div class=\"project-links\">\n                ${project.github ? `<a href=\"${project.github}\" target=\"_blank\" class=\"project-link-btn\"><i class=\"fab fa-github\"></i></a>` : ''}\n                ${project.demo ? `<a href=\"${project.demo}\" target=\"_blank\" class=\"project-link-btn\"><i class=\"fas fa-external-link-alt\"></i></a>` : ''}\n            </div>\n        `;\n        \n        return card;\n    }\n    \n    showProjectModal(project = null) {\n        const modal = document.getElementById('project-modal');\n        const form = document.getElementById('project-form');\n        const title = document.getElementById('modal-title');\n        \n        if (project) {\n            title.textContent = 'Edit Project';\n            document.getElementById('project-name').value = project.name;\n            document.getElementById('project-category').value = project.category;\n            document.getElementById('project-description').value = project.description;\n            document.getElementById('project-github').value = project.github || '';\n            document.getElementById('project-demo').value = project.demo || '';\n            document.getElementById('project-technologies').value = project.technologies.join(', ');\n            this.currentEditingProject = project;\n        } else {\n            title.textContent = 'Add New Project';\n            form.reset();\n            this.currentEditingProject = null;\n        }\n        \n        modal.classList.add('active');\n    }\n    \n    closeModal() {\n        document.getElementById('project-modal').classList.remove('active');\n        this.currentEditingProject = null;\n    }\n    \n    saveProject() {\n        const formData = new FormData(document.getElementById('project-form'));\n        \n        const projectData = {\n            name: formData.get('name'),\n            category: formData.get('category'),\n            description: formData.get('description'),\n            github: formData.get('github'),\n            demo: formData.get('demo'),\n            technologies: formData.get('technologies').split(',').map(tech => tech.trim())\n        };\n        \n        if (this.currentEditingProject) {\n            // Edit existing project\n            const index = this.portfolioData.projects.findIndex(p => p.id === this.currentEditingProject.id);\n            this.portfolioData.projects[index] = { ...this.currentEditingProject, ...projectData };\n            this.showNotification('Project updated successfully!', 'success');\n        } else {\n            // Add new project\n            const newProject = {\n                id: Date.now(),\n                ...projectData\n            };\n            this.portfolioData.projects.push(newProject);\n            this.showNotification('Project added successfully!', 'success');\n        }\n        \n        this.savePortfolioData();\n        this.loadProjects();\n        this.closeModal();\n    }\n    \n    editProject(id) {\n        const project = this.portfolioData.projects.find(p => p.id === id);\n        if (project) {\n            this.showProjectModal(project);\n        }\n    }\n    \n    deleteProject(id) {\n        if (confirm('Are you sure you want to delete this project?')) {\n            this.portfolioData.projects = this.portfolioData.projects.filter(p => p.id !== id);\n            this.savePortfolioData();\n            this.loadProjects();\n            this.showNotification('Project deleted successfully!', 'success');\n        }\n    }\n    \n    // Skills Management\n    loadSkills() {\n        const skills = this.portfolioData.skills;\n        \n        Object.keys(skills).forEach(category => {\n            const container = document.querySelector(`[data-category=\"${category}\"]`);\n            if (container) {\n                container.innerHTML = '';\n                skills[category].forEach(skill => {\n                    this.addSkillField(category, skill);\n                });\n            }\n        });\n    }\n    \n    addSkillField(category, value = '') {\n        const container = document.querySelector(`[data-category=\"${category}\"]`);\n        const skillItem = document.createElement('div');\n        skillItem.className = 'skill-item';\n        skillItem.innerHTML = `\n            <input type=\"text\" value=\"${value}\" placeholder=\"Enter skill\">\n            <button type=\"button\" class=\"remove-skill\"><i class=\"fas fa-times\"></i></button>\n        `;\n        \n        container.appendChild(skillItem);\n    }\n    \n    saveSkills() {\n        const categories = ['iot', 'robotics', 'cybersecurity'];\n        \n        categories.forEach(category => {\n            const container = document.querySelector(`[data-category=\"${category}\"]`);\n            const inputs = container.querySelectorAll('input');\n            const skills = Array.from(inputs)\n                .map(input => input.value.trim())\n                .filter(skill => skill !== '');\n            \n            this.portfolioData.skills[category] = skills;\n        });\n        \n        this.savePortfolioData();\n        this.showNotification('Skills updated successfully!', 'success');\n    }\n    \n    // Settings Management\n    loadSettings() {\n        const settings = this.portfolioData.settings;\n        \n        document.getElementById('color-scheme').value = settings.colorScheme;\n        document.getElementById('dark-mode').checked = settings.darkMode;\n        document.getElementById('animations').checked = settings.animations;\n        document.getElementById('site-title').value = settings.siteTitle;\n        document.getElementById('meta-description').value = settings.metaDescription;\n        document.getElementById('meta-keywords').value = settings.metaKeywords;\n        document.getElementById('contact-form').checked = settings.contactForm;\n        document.getElementById('contact-email').value = settings.contactEmail;\n        document.getElementById('email-notifications').checked = settings.emailNotifications;\n    }\n    \n    saveSettings() {\n        this.portfolioData.settings = {\n            colorScheme: document.getElementById('color-scheme').value,\n            darkMode: document.getElementById('dark-mode').checked,\n            animations: document.getElementById('animations').checked,\n            siteTitle: document.getElementById('site-title').value,\n            metaDescription: document.getElementById('meta-description').value,\n            metaKeywords: document.getElementById('meta-keywords').value,\n            contactForm: document.getElementById('contact-form').checked,\n            contactEmail: document.getElementById('contact-email').value,\n            emailNotifications: document.getElementById('email-notifications').checked\n        };\n        \n        this.savePortfolioData();\n        this.showNotification('Settings saved successfully!', 'success');\n    }\n    \n    resetSettings() {\n        if (confirm('Are you sure you want to reset all settings to default?')) {\n            const defaultSettings = {\n                colorScheme: 'earth',\n                darkMode: true,\n                animations: true,\n                siteTitle: 'Gaurav - IoT, Robotics & Cybersecurity',\n                metaDescription: 'Portfolio of Gaurav - Specialist in IoT, Robotics, and Cybersecurity solutions.',\n                metaKeywords: 'IoT, Robotics, Cybersecurity, Portfolio, Tech',\n                contactForm: true,\n                contactEmail: 'contact@gaurav.dev',\n                emailNotifications: true\n            };\n            \n            this.portfolioData.settings = defaultSettings;\n            this.loadSettings();\n            this.savePortfolioData();\n            this.showNotification('Settings reset to default!', 'success');\n        }\n    }\n    \n    // Dashboard\n    updateDashboardStats() {\n        document.getElementById('projects-count').textContent = this.portfolioData.projects.length;\n        \n        const totalSkills = Object.values(this.portfolioData.skills)\n            .reduce((total, categorySkills) => total + categorySkills.length, 0);\n        document.getElementById('skills-count').textContent = totalSkills;\n        \n        // Simulate visitor count (in real app, this would come from analytics)\n        const visitorCount = localStorage.getItem('visitor_count') || '1,234';\n        document.getElementById('visitors-count').textContent = visitorCount;\n    }\n    \n    // Utilities\n    showNotification(message, type = 'info') {\n        const container = document.getElementById('notification-container');\n        const notification = document.createElement('div');\n        notification.className = `notification ${type}`;\n        notification.textContent = message;\n        \n        container.appendChild(notification);\n        \n        // Auto remove after 5 seconds\n        setTimeout(() => {\n            if (notification.parentNode) {\n                notification.parentNode.removeChild(notification);\n            }\n        }, 5000);\n    }\n    \n    // Data Export/Import\n    exportData() {\n        const dataStr = JSON.stringify(this.portfolioData, null, 2);\n        const dataBlob = new Blob([dataStr], { type: 'application/json' });\n        const url = URL.createObjectURL(dataBlob);\n        \n        const link = document.createElement('a');\n        link.href = url;\n        link.download = 'portfolio-data.json';\n        link.click();\n        \n        URL.revokeObjectURL(url);\n        this.showNotification('Data exported successfully!', 'success');\n    }\n    \n    importData(file) {\n        const reader = new FileReader();\n        reader.onload = (e) => {\n            try {\n                const importedData = JSON.parse(e.target.result);\n                this.portfolioData = importedData;\n                this.savePortfolioData();\n                this.loadProjects();\n                this.loadSkills();\n                this.loadSettings();\n                this.updateDashboardStats();\n                this.showNotification('Data imported successfully!', 'success');\n            } catch (error) {\n                this.showNotification('Error importing data. Please check the file format.', 'error');\n            }\n        };\n        reader.readAsText(file);\n    }\n}\n\n// Initialize Admin Panel\nconst adminPanel = new AdminPanel();\n\n// Make adminPanel globally accessible for onclick events\nwindow.adminPanel = adminPanel;\n\n// Initialize enhanced buttons after DOM is loaded\ndocument.addEventListener('DOMContentLoaded', function() {\n    // Enhanced buttons initialization from main script\n    if (typeof initEnhancedButtons === 'function') {\n        initEnhancedButtons();\n    }\n    \n    // Load profile data when profile section is shown\n    setTimeout(() => {\n        adminPanel.loadProfile();\n        adminPanel.loadSettings();\n    }, 500);\n});\n\n// Auto-save functionality\nsetInterval(() => {\n    if (adminPanel.currentUser) {\n        const backup = JSON.parse(JSON.stringify(adminPanel.portfolioData));\n        localStorage.setItem('portfolio_backup', JSON.stringify(backup));\n    }\n}, 5 * 60 * 1000); // Auto-backup every 5 minutes"
+            }
+        });
+        
+        // Preview site
+        document.getElementById('preview-btn').addEventListener('click', () => {
+            window.open('index.html', '_blank');
+        });
+        
+        // Save all
+        document.getElementById('save-all-btn').addEventListener('click', () => {
+            this.savePortfolioData();
+        });
+        
+        // Skills management
+        this.bindSkillsEvents();
+    }
+    
+    bindSkillsEvents() {
+        // Add skill buttons
+        document.querySelectorAll('.add-skill-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const category = e.target.dataset.category;
+                this.addSkillField(category);
+            });
+        });
+        
+        // Remove skill buttons (event delegation)
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('.remove-skill')) {
+                e.target.closest('.skill-item').remove();
+            }
+        });
+    }
+    
+    // Section Management
+    showSection(sectionName) {
+        // Update navigation
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.classList.remove('active');
+        });
+        document.querySelector(`[data-section="${sectionName}"]`).classList.add('active');
+        
+        // Update content
+        document.querySelectorAll('.admin-section').forEach(section => {
+            section.classList.remove('active');
+        });
+        document.getElementById(`${sectionName}-section`).classList.add('active');
+        
+        // Update header
+        const titles = {
+            dashboard: 'Dashboard',
+            profile: 'Profile Management',
+            projects: 'Project Management',
+            skills: 'Skills Management',
+            settings: 'Site Settings'
+        };
+        
+        document.getElementById('section-title').textContent = titles[sectionName];
+        document.getElementById('current-section').textContent = titles[sectionName];
+    }
+    
+    // Profile Management
+    loadProfile() {
+        const profile = this.portfolioData.profile;
+        
+        document.getElementById('full-name').value = profile.fullName;
+        document.getElementById('title').value = profile.title;
+        document.getElementById('bio').value = profile.bio;
+        document.getElementById('email').value = profile.email;
+        document.getElementById('phone').value = profile.phone;
+        document.getElementById('location').value = profile.location;
+        document.getElementById('linkedin').value = profile.linkedin;
+        document.getElementById('github').value = profile.github;
+        document.getElementById('resume').value = profile.resume;
+    }
+    
+    saveProfile() {
+        const formData = new FormData(document.getElementById('profile-form'));
+        
+        this.portfolioData.profile = {
+            fullName: formData.get('fullName'),
+            title: formData.get('title'),
+            bio: formData.get('bio'),
+            email: formData.get('email'),
+            phone: formData.get('phone'),
+            location: formData.get('location'),
+            linkedin: formData.get('linkedin'),
+            github: formData.get('github'),
+            resume: formData.get('resume')
+        };
+        
+        this.savePortfolioData();
+        this.showNotification('Profile updated successfully!', 'success');
+    }
+    
+    // Project Management
+    loadProjects() {
+        const container = document.getElementById('admin-projects-grid');
+        if (container) {
+            container.innerHTML = '';
+            
+            this.portfolioData.projects.forEach(project => {
+                const projectCard = this.createProjectCard(project);
+                container.appendChild(projectCard);
+            });
+        }
+    }
+    
+    createProjectCard(project) {
+        const card = document.createElement('div');
+        card.className = 'admin-project-card';
+        card.innerHTML = `
+            <div class="project-card-header">
+                <h3>${project.name}</h3>
+                <div class="project-actions">
+                    <button class="project-action-btn edit" onclick="adminPanel.editProject(${project.id})">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                    <button class="project-action-btn delete" onclick="adminPanel.deleteProject(${project.id})">
+                        <i class="fas fa-trash"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="project-category-badge">${project.category}</div>
+            <p class="project-description">${project.description}</p>
+            <div class="project-tech-tags">
+                ${project.technologies.map(tech => `<span class="tech-tag-small">${tech}</span>`).join('')}
+            </div>
+            <div class="project-links">
+                ${project.github ? `<a href="${project.github}" target="_blank" class="project-link-btn"><i class="fab fa-github"></i></a>` : ''}
+                ${project.demo ? `<a href="${project.demo}" target="_blank" class="project-link-btn"><i class="fas fa-external-link-alt"></i></a>` : ''}
+            </div>
+        `;
+        
+        return card;
+    }
+    
+    showProjectModal(project = null) {
+        const modal = document.getElementById('project-modal');
+        const form = document.getElementById('project-form');
+        const title = document.getElementById('modal-title');
+        
+        if (project) {
+            title.textContent = 'Edit Project';
+            document.getElementById('project-name').value = project.name;
+            document.getElementById('project-category').value = project.category;
+            document.getElementById('project-description').value = project.description;
+            document.getElementById('project-github').value = project.github || '';
+            document.getElementById('project-demo').value = project.demo || '';
+            document.getElementById('project-technologies').value = project.technologies.join(', ');
+            this.currentEditingProject = project;
+        } else {
+            title.textContent = 'Add New Project';
+            form.reset();
+            this.currentEditingProject = null;
+        }
+        
+        modal.classList.add('active');
+    }
+    
+    closeModal() {
+        const modal = document.getElementById('project-modal');
+        if (modal) {
+            modal.classList.remove('active');
+        }
+        this.currentEditingProject = null;
+    }
+    
+    saveProject() {
+        const formData = new FormData(document.getElementById('project-form'));
+        
+        const projectData = {
+            name: formData.get('name'),
+            category: formData.get('category'),
+            description: formData.get('description'),
+            github: formData.get('github'),
+            demo: formData.get('demo'),
+            technologies: formData.get('technologies').split(',').map(tech => tech.trim())
+        };
+        
+        if (this.currentEditingProject) {
+            // Edit existing project
+            const index = this.portfolioData.projects.findIndex(p => p.id === this.currentEditingProject.id);
+            this.portfolioData.projects[index] = { ...this.currentEditingProject, ...projectData };
+            this.showNotification('Project updated successfully!', 'success');
+        } else {
+            // Add new project
+            const newProject = {
+                id: Date.now(),
+                ...projectData
+            };
+            this.portfolioData.projects.push(newProject);
+            this.showNotification('Project added successfully!', 'success');
+        }
+        
+        this.savePortfolioData();
+        this.loadProjects();
+        this.closeModal();
+    }
+    
+    editProject(id) {
+        const project = this.portfolioData.projects.find(p => p.id === id);
+        if (project) {
+            this.showProjectModal(project);
+        }
+    }
+    
+    deleteProject(id) {
+        if (confirm('Are you sure you want to delete this project?')) {
+            this.portfolioData.projects = this.portfolioData.projects.filter(p => p.id !== id);
+            this.savePortfolioData();
+            this.loadProjects();
+            this.showNotification('Project deleted successfully!', 'success');
+        }
+    }
+    
+    // Utility methods
+    showNotification(message, type = 'info') {
+        const container = document.getElementById('notification-container');
+        if (container) {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.textContent = message;
+            
+            container.appendChild(notification);
+            
+            // Auto remove after 5 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.parentNode.removeChild(notification);
+                }
+            }, 5000);
+        }
+    }
+    
+    // Dashboard stats
+    updateDashboardStats() {
+        const projectsCount = document.getElementById('projects-count');
+        if (projectsCount) {
+            projectsCount.textContent = this.portfolioData.projects.length;
+        }
+        
+        const skillsCount = document.getElementById('skills-count');
+        if (skillsCount) {
+            const totalSkills = Object.values(this.portfolioData.skills)
+                .reduce((total, categorySkills) => total + categorySkills.length, 0);
+            skillsCount.textContent = totalSkills;
+        }
+        
+        const visitorsCount = document.getElementById('visitors-count');
+        if (visitorsCount) {
+            const visitorCount = localStorage.getItem('visitor_count') || '1,234';
+            visitorsCount.textContent = visitorCount;
+        }
+    }
+}
+
+// Initialize Admin Panel
+const adminPanel = new AdminPanel();
+
+// Make adminPanel globally accessible for onclick events
+window.adminPanel = adminPanel;
+
+// Initialize after DOM is loaded
+document.addEventListener('DOMContentLoaded', function() {
+    // Load profile data when available
+    setTimeout(() => {
+        if (typeof adminPanel.loadProfile === 'function') {
+            try {
+                adminPanel.loadProfile();
+            } catch (e) {
+                console.log('Profile load skipped - elements not found');
+            }
+        }
+    }, 500);
+});
